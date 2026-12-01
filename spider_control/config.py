@@ -1,9 +1,12 @@
 """Configuracion del hexapodo: placas I2C, canales por pata y calibracion.
 
-Los angulos de reposo (neutral) NO se escriben aqui: se leen de
-calibracion_servos.json, en la carpeta raiz del proyecto (la que contiene
-spider_control/ y tools/), el archivo que genera tools/calibrar_servos.py.
-Se puede cambiar la ruta con la variable de entorno SPIDER_CALIBRATION.
+Esta es la UNICA fuente de verdad del montaje (placas, canales, orden de las
+patas). El calibrador, la marcha y las herramientas leen todo de aqui.
+
+Los angulos de reposo (neutral) NO se escriben en el codigo: viven en
+calibracion_servos.json, en la raiz del proyecto (la carpeta que contiene
+spider_control/ y tools/). Si el archivo no existe, se crea con las 18 claves
+en 90. Se puede cambiar la ruta con la variable de entorno SPIDER_CALIBRATION.
 """
 import json
 import os
@@ -21,6 +24,7 @@ SERVO_MIN_ANGLE = 0
 SERVO_MAX_ANGLE = 180
 
 LEG_NAMES = ["L1", "L2", "L3", "R1", "R2", "R3"]
+JOINTS = ("coxa", "femur", "tibia")
 
 
 def resolve_channel(logical_channel):
@@ -51,26 +55,50 @@ CALIBRATION_FILE = os.environ.get(
 )
 
 
-def _load_calibration():
+def servo_key(logical_channel):
+    """Clave del servo en el JSON: 'h:<canal>' (placa 1) o 'h2:<canal fisico>' (placa 2)."""
+    board, ch = resolve_channel(logical_channel)
+    return f"h:{ch}" if board == "A" else f"h2:{ch}"
+
+
+def all_servo_keys():
+    """Las 18 claves del montaje, en orden de pata (L1..R3) y articulacion."""
+    return [servo_key(LEG_CHANNELS[leg][j]) for leg in LEG_NAMES for j in JOINTS]
+
+
+def read_saved():
+    """Lee el JSON. Si no existe, lo crea con las 18 claves en 90."""
+    if not os.path.exists(CALIBRATION_FILE):
+        saved = {k: 90 for k in all_servo_keys()}
+        write_saved(saved)
+        print(f"AVISO: no existia {CALIBRATION_FILE}; creado con las 18 claves en 90")
+        return saved
     try:
         with open(CALIBRATION_FILE) as f:
-            saved = json.load(f)
+            return json.load(f)
     except (OSError, ValueError) as e:
-        print(f"AVISO: no pude leer {CALIBRATION_FILE} ({e}); uso 90 en todo")
-        saved = {}
+        raise SystemExit(f"ERROR: no puedo leer {CALIBRATION_FILE} ({e}). "
+                         "Corrigelo o borralo para que se cree de nuevo.")
 
+
+def write_saved(saved):
+    with open(CALIBRATION_FILE, "w") as f:
+        json.dump(saved, f, indent=2)
+
+
+def _build_calibration():
+    saved = read_saved()
     cal = {}
     for leg in LEG_NAMES:
         inv = leg.startswith("R")
-        for joint in ("coxa", "femur", "tibia"):
-            ch = LEG_CHANNELS[leg][joint]
-            key = f"h:{ch}" if ch < 16 else f"h2:{ch - 16}"
+        for joint in JOINTS:
+            key = servo_key(LEG_CHANNELS[leg][joint])
             if key in saved:
                 phys = saved[key]
             else:
                 phys = 90
                 print(f"AVISO: sin calibracion para {leg} {joint} ({key}), uso 90")
-            # El JSON guarda el angulo fisico que recibe el servo. En las patas
+            # El JSON guarda el angulo FISICO que recibe el servo. En las patas
             # derechas Leg._apply_calibration invierte (180 - angulo), asi que
             # el neutral "logico" es 180 - fisico.
             neutral = 180 - phys if inv else phys
@@ -80,4 +108,12 @@ def _load_calibration():
     return cal
 
 
-SERVO_CALIBRATION = _load_calibration()
+SERVO_CALIBRATION = _build_calibration()
+
+
+def reload_calibration():
+    """Vuelve a leer el JSON y actualiza SERVO_CALIBRATION en el mismo objeto,
+    para que los modulos que ya lo importaron vean los valores nuevos."""
+    nuevo = _build_calibration()
+    SERVO_CALIBRATION.clear()
+    SERVO_CALIBRATION.update(nuevo)

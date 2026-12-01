@@ -9,7 +9,19 @@ El JSON guarda el ángulo **físico** que recibe el servo. En las patas derechas
 ## Procedimiento
 
 1. Con el brazo (horn) **sin atornillar**, manda el servo a 90° (el centro). Atornilla el brazo en la posición que quieras como neutral.
-2. Corre `python3 tools/calibrar_servos.py` y elige el canal: **0-8** para las patas izquierdas y **16-24** para las derechas (el programa muestra a qué pata y articulación corresponde cada uno). Escribe un ángulo (0-180) para moverlo en vivo y `g` para guardarlo. Comandos: `o` apaga el canal, `s` salta, `q` sale.
+2. Corre `python3 tools/calibrar_servos.py`. Te guía por los 18 servos en orden (L1, L2, L3, R1, R2, R3; en cada pata coxa, fémur, tibia) y muestra a qué pata, placa y canal corresponde cada uno. Si el JSON no existe, lo crea con todo en 90. Comandos:
+
+   | Comando | Acción |
+   |---|---|
+   | `95` | ángulo absoluto (0-180) |
+   | `+` / `-` / `+5` / `-5` | sube o baja 1 o 5 grados |
+   | `g` | guarda y pasa al siguiente servo (avisa si la marcha no tendrá margen) |
+   | `n` / `b` | siguiente sin guardar / anterior |
+   | `j 10` | salta al servo número 10 |
+   | `l` | lista los 18 ángulos guardados |
+   | `t` | prueba el levantado de la pata actual (necesita sus 3 servos calibrados) |
+   | `o` | apaga el canal |
+   | `q` | salir (suelta los servos) |
 3. Calibra con el robot **en el aire**; luego bájalo a una superficie plana.
 4. Marca con plumón la posición del horn respecto al servo para poder recolocarlo igual.
 

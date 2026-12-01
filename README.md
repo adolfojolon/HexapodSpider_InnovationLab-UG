@@ -8,8 +8,7 @@ Documentación y código del robot araña (hexápodo de 6 patas, 3 servos por pa
 .
 ├── README.md
 ├── requirements.txt
-├── calibracion_servos.example.json   # formato del archivo de calibración
-├── calibracion_servos.json           # TUS ángulos (lo crea el calibrador; no se sube a git)
+├── calibracion_servos.json           # TUS ángulos (se crea solo; no se sube a git)
 ├── spider_control/                   # el programa del robot
 │   ├── main.py                       # arranca: neutral -> caminar -> neutral
 │   ├── control.py                    # control interactivo por consola (w/a/s/d)
@@ -18,9 +17,8 @@ Documentación y código del robot araña (hexápodo de 6 patas, 3 servos por pa
 │   ├── config.py                     # canales, direcciones I2C, calibración
 │   └── pca_manager.py                # acceso a las dos placas PCA9685
 ├── tools/
-│   ├── calibrar_servos.py            # calibración interactiva por consola
-│   ├── ver_angulos.py                # muestra los ángulos que usa el robot (sin hardware)
-│   └── migrar_calibracion.py         # trae un JSON viejo, conservando solo las 18 claves actuales
+│   ├── calibrar_servos.py            # calibración guiada de los 18 servos, pata por pata
+│   └── ver_angulos.py                # muestra los ángulos que usa el robot (sin hardware)
 └── docs/
     ├── hardware.md                   # placas, direcciones I2C, cableado, canales
     └── calibracion.md                # cómo calibrar y probar las patas
@@ -80,9 +78,9 @@ Dos placas PCA9685 en el mismo bus I2C:
 
 ## Estado y pendientes
 
-- Calibrar los 18 servos con `python3 tools/calibrar_servos.py`. Las patas derechas hay que calibrarlas de nuevo si antes estaban en otros canales.
-- Varios neutrales calibrados quedaron en los extremos (0 o 180). La coxa solo se puede mover hacia un lado y el servo puede forzarse contra su tope. Lo correcto es reposicionar el brazo (horn) de esos servos para que la pose de pie quede cerca de 90 y recalibrar.
+- Calibrar los 18 servos con `python3 tools/calibrar_servos.py`. El JSON se crea solo, con las 18 claves en 90, y el calibrador avisa si un ángulo deja sin margen a la marcha.
+- Mantén los neutrales lejos de 0 y 180: la coxa necesita margen a ambos lados y el servo puede forzarse contra su tope. Si el calibrador avisa, reposiciona el brazo (horn) para que la pose de pie quede cerca de 90.
 - La alimentación de los servos debe ser una fuente externa de 5 V con varios amperios, con GND común con la Pi. Con 18 servos, 3 A o más como referencia.
-- Suposición a confirmar con el robot: las patas L están en la placa 1 y las R en la 2, con `invert` solo en las R. Si una pata sube o avanza al revés, es lo primero que hay que revisar.
+- Suposiciones a confirmar con el robot: las patas L están en la placa 1 y las R en la 2, con `invert` solo en las R, y "levantar" es bajar el fémur 30° y subir la tibia 40° (`gaits.py`). Con el comando `t` del calibrador se prueba el levantado de cada pata; si va al revés, se invierte el signo de `FEMUR_LIFT_DELTA` o `TIBIA_LIFT_DELTA`.
 
 Ver `docs/hardware.md` y `docs/calibracion.md` para el detalle.
