@@ -11,7 +11,7 @@ Documentación y código del robot araña (hexápodo de 6 patas, 3 servos por pa
 ├── calibracion_servos.json           # TUS ángulos (se crea solo; no se sube a git)
 ├── spider_control/                   # el programa del robot
 │   ├── main.py                       # arranca: neutral -> caminar -> neutral
-│   ├── control.py                    # control interactivo por consola (w/a/s/d)
+│   ├── control.py                    # control interactivo por consola (w/a/s/d, h = saludar)
 │   ├── gaits.py                      # marcha trípode, giros, posturas
 │   ├── leg.py                        # clase Leg (coxa, fémur, tibia)
 │   ├── config.py                     # canales, direcciones I2C, calibración
@@ -66,7 +66,7 @@ python3 tools/ver_angulos.py
 # 3. Probar el robot (con el cuerpo en el aire la primera vez)
 cd spider_control
 python3 main.py       # guion fijo: neutral, 2 pasos, neutral
-python3 control.py    # interactivo: w/s adelante-atrás, a/d giro, n neutral, p ángulos, q salir
+python3 control.py    # interactivo: w/s adelante-atrás, a/d giro, h saludar, n neutral, p ángulos, q salir
 ```
 
 ## Hardware

@@ -5,6 +5,7 @@ Escribe un comando y Enter. Opcionalmente un numero de pasos: "w 3".
     w  caminar adelante      s  caminar atras
     a  girar a la izquierda  d  girar a la derecha
     n  posicion neutral      +  subir cuerpo      -  bajar cuerpo
+    h  saludar con una pata (R1 por defecto; "h l1" para otra pata)
     p  mostrar angulos actuales de cada servo
     q  salir (suelta los servos)
 
@@ -41,7 +42,15 @@ def main():
                 if not partes:
                     continue
                 cmd = partes[0]
-                pasos = int(partes[1]) if len(partes) > 1 else 1
+                arg = partes[1] if len(partes) > 1 else None
+                if cmd == "h":
+                    pata = arg.upper() if arg else "R1"
+                    if pata not in legs:
+                        print("Pata no valida. Usa: " + " ".join(LEG_NAMES))
+                    else:
+                        gaits.wave(legs, pata)
+                    continue
+                pasos = int(arg) if arg else 1
                 if cmd == "q":
                     break
                 elif cmd == "w":

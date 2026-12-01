@@ -192,3 +192,29 @@ def stand_neutral(legs, increment=DEFAULT_INCREMENT,
                 moves.append((leg, joint, _n(name, joint)))
         move_joints_smooth(moves, increment, micro_delay)
         time.sleep(group_delay)
+
+
+# --- Saludo: una pata se levanta y se mueve de lado a lado ---
+WAVE_FEMUR_DELTA = int(FEMUR_LIFT_DELTA * 1.5)   # el femur sube mas que al caminar
+WAVE_SWING = 25          # cuanto se mueve la coxa a cada lado
+WAVE_TIMES = 3           # cuantas idas y vueltas
+WAVE_INCREMENT = 2       # saludo mas vivo que la marcha
+WAVE_MICRO_DELAY = 0.02
+
+
+def wave(legs, leg_name="R1", times=WAVE_TIMES, increment=DEFAULT_INCREMENT,
+         micro_delay=DEFAULT_MICRO_DELAY):
+    """Saluda con una pata: la levanta, mueve la coxa de lado a lado `times`
+    veces y la baja a su neutral. Las otras 5 patas quedan apoyadas."""
+    leg = legs[leg_name]
+    coxa_n = _n(leg_name, "coxa")
+    femur_n = _n(leg_name, "femur")
+    tibia_n = _n(leg_name, "tibia")
+    print(f"Saludando con {leg_name}...")
+    move_joints_smooth([(leg, "femur", femur_n + WAVE_FEMUR_DELTA),
+                        (leg, "tibia", tibia_n + TIBIA_LIFT_DELTA)], increment, micro_delay)
+    for _ in range(times):
+        move_joints_smooth([(leg, "coxa", coxa_n + WAVE_SWING)], WAVE_INCREMENT, WAVE_MICRO_DELAY)
+        move_joints_smooth([(leg, "coxa", coxa_n - WAVE_SWING)], WAVE_INCREMENT, WAVE_MICRO_DELAY)
+    move_joints_smooth([(leg, "coxa", coxa_n)], WAVE_INCREMENT, WAVE_MICRO_DELAY)
+    move_joints_smooth([(leg, "femur", femur_n), (leg, "tibia", tibia_n)], increment, micro_delay)
